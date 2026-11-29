@@ -12,6 +12,19 @@ def validate_target(url, environment):
         raise RuntimeError('Staging requires its own database ending in _staging.')
 
 
+def seed_process(db):
+    from app.models.line import Line
+    from app.models.line_process import LineProcessReading
+    for line in db.query(Line).all():
+        if not line.name.startswith('DEMO-'):
+            raise RuntimeError('Refusing non-synthetic staging line.')
+        if not db.query(LineProcessReading).filter_by(line_id=line.id).first():
+            db.add(LineProcessReading(line_id=line.id, aluminium_grade='DEMO EC', uts_mpa=110,
+                emulsion_pct=4.5, emulsion_temp_c=45, stand_oil_level='Normal (demo)',
+                stand_oil_grade='DEMO ISO VG 220', recorded_by='Synthetic fixture', recorded_at=datetime.utcnow()))
+    db.commit()
+
+
 def seed(db):
     from app.models.line import Line
     from app.models.stand_position import Position
@@ -23,6 +36,7 @@ def seed(db):
     existing=db.query(Line).all()
     if existing:
         if any(not line.name.startswith('DEMO-') for line in existing):raise RuntimeError('Refusing non-synthetic staging data.')
+        seed_process(db)
         return
     now=datetime.utcnow()
     for index in [1,2]:
@@ -37,6 +51,7 @@ def seed(db):
     db.add(InventoryItem(name='DEMO bearing',quantity=4,minimum_quantity=8,remarks='Synthetic staging stock'))
     db.add(InventoryItem(name='DEMO seal',quantity=None,minimum_quantity=2,remarks='Synthetic unverified balance'))
     db.commit()
+    seed_process(db)
 
 
 if __name__=='__main__':

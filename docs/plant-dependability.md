@@ -34,3 +34,13 @@ Staging uses a separate Neon branch and a fresh database named `dsr_staging`, no
 The maintenance assistant remains deterministic and read-only, with no external model credentials or subscription. It can retain an explicitly shown line/position context, clear scope for plant-wide questions, read current inventory balances and completed spare-life samples, and return evidence, missing records, inspection topics and links. Manual spare-life averages are labelled estimates. It does not mutate runtime, stock or stand records or assert a root cause.
 
 The dashboard retains all line/stand cards. The duplicate position list and decorative line illustration were removed; the selected stand opens below the board. Runtime coverage remains in Maintenance value; the homepage instead shows lines needing a state check. “UNKNOWN” is displayed as “Runtime not recorded,” with a link to the runtime register.
+
+## 29 November 2026 manual line readings
+
+The production API readiness check, dashboard data and legacy frontend API proxy returned HTTP 200. No failed deployment was found; Render free-tier idle wake-up remains. The shell now exposes Retry connection after a failed connection and reconnects on network return.
+
+Each configured line has a manual process card: aluminium grade, UTS in MPa, emulsion concentration in percent, emulsion temperature in Celsius, stand-oil level (free-text sight-glass/normal/percentage notation) and oil grade. Entries are append-only snapshots with recorder and server save time. Missing fields stay null, not zero. Saving does not set mill runtime or invent sensor/process history. Recent history shows the latest ten snapshots. Authenticated admins/operators may record; public viewers may read. Staging still blocks writes.
+
+Commands use durable receipts and a per-line lock plus expected-reading ID, so uncertain-response retries do not duplicate an entry and concurrent forms cannot silently replace each other. A later snapshot may have blank fields to represent missing observations.
+
+Before this migration, Neon snapshot creation returned “snapshots limit exceeded.” The existing snapshot was retained. A new isolated branch `br-dry-poetry-a1p0z2fr` named `pre-line-process-20261129` preserves production at parent LSN `0/1F5F648`. Counts and content fingerprints matched all 34 public tables. This is a provider-local recovery copy, not an independent backup.
